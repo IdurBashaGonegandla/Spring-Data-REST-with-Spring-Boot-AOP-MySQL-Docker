@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+
+  mysql:
+    image: mysql:8.0
+#    container_name: mysql-db
+
+    environment:
+        MYSQL_ROOT_PASSWORD: admin
+        MYSQL_DATABASE: jdbc26
+
+    ports:
+      - "3307:3306"
+
+    networks:
+      - s-network
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-padmin"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8085:8085"
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    networks:
+      - s-network
+    volumes:
+      - mysql-s-data:/var/lib/mysql/data
+
+
+networks:
+  s-network:
+
+volumes:
+  mysql-s-data:
